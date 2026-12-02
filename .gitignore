@@ -1,0 +1,52 @@
+# ===== Build / dependency =====
+desktop/node_modules/
+desktop/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+desktop/packaging/build/
+desktop/packaging/dist/
+desktop/packaging/payload/
+desktop/packaging/portable/
+desktop/packaging/release/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ===== Secrets / dữ liệu cục bộ =====
+.env
+.env.*
+!.env.example
+secrets.dat
+*.key
+*.pem
+*.pfx
+*.p12
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.log
+@AutomationLog.txt
+
+# ===== Installer / updater artifacts =====
+*.exe
+desktop/packaging/third_party/ffmpeg-lgpl/
+desktop/packaging/third_party/ffmpeg-lgpl.zip
+*.msi
+*.nsis.zip
+*.sig
+
+# ===== OS / editor =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Bootstrapper WebView2 được giữ để build reproducible.
+!desktop/packaging/third_party/MicrosoftEdgeWebview2Setup.exe

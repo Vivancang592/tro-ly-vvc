@@ -1,0 +1,189 @@
+/* Định tuyến / benchmark — tông sáng xanh dương của Cài đặt */
+.router-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.router-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.router-toolbar select {
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12px;
+}
+
+.router-toolbar select:focus {
+  outline: none;
+  border-color: rgba(37, 99, 235, 0.65);
+}
+
+.router-time {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.router-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.router-card {
+  padding: 9px 10px;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  border-radius: 9px;
+  background: #f8fbff;
+}
+
+.router-card.warn {
+  border-color: rgba(217, 119, 6, 0.35);
+  background: #fffbeb;
+}
+
+.router-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.router-card-head strong {
+  color: #0f172a;
+  font-size: 12px;
+}
+
+.router-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.1);
+}
+
+.router-dot.ok {
+  background: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.router-card-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.router-card p {
+  margin: 5px 0 0;
+  color: #475569;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.router-tools {
+  margin-top: 12px;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.router-tools > summary {
+  padding: 8px 10px;
+  color: #0f172a;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.router-tools > summary::marker {
+  color: #2563eb;
+}
+
+.router-table-wrap {
+  max-height: 340px;
+  overflow: auto;
+  border-top: 1px solid rgba(37, 99, 235, 0.15);
+  scrollbar-color: rgba(37, 99, 235, 0.3) transparent;
+  scrollbar-width: thin;
+}
+
+.router-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+}
+
+.router-table th,
+.router-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(37, 99, 235, 0.1);
+  text-align: left;
+  vertical-align: top;
+}
+
+.router-table th {
+  position: sticky;
+  top: 0;
+  background: #eff6ff;
+  color: #475569;
+  font-weight: 600;
+}
+
+.router-table td {
+  color: #334155;
+}
+
+.router-table code {
+  color: #1d4ed8;
+  font-size: 10px;
+}
+
+.router-table small {
+  display: block;
+  margin-top: 1px;
+  color: #64748b;
+  font-size: 9.5px;
+}
+
+.router-yes {
+  color: #15803d !important;
+}
+
+.router-no {
+  color: #b45309 !important;
+}
+
+/* Không để chữ/đường dẫn dài tràn khỏi thẻ định tuyến */
+.router-card,
+.router-grid > * {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.router-card p,
+.router-card code,
+.router-card small,
+.router-card-metrics,
+.router-card-head strong,
+.router-table th,
+.router-table td,
+.router-table code,
+.router-table small {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}

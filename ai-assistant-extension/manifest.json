@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Trợ Lý Vvc",
+  "version": "0.5.4",
+  "minimum_chrome_version": "116",
+  "description": "Browser connector cho Trợ Lý Vvc desktop: đọc và thao tác tab đang active, khoanh vùng hướng dẫn.",
+  "icons": {
+    "32": "icons/icon32.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "scripting",
+    "tabs",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "connector.html"
+  },
+  "action": {
+    "default_title": "Mở Trợ Lý Vvc (Alt+J)",
+    "default_icon": {
+      "32": "icons/icon32.png"
+    }
+  },
+  "commands": {
+    "toggle-assistant": {
+      "suggested_key": {
+        "default": "Alt+J"
+      },
+      "description": "Mở thanh bên Trợ Lý Vvc"
+    }
+  }
+}

@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trợ Lý Vvc</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #ffffff; --bg-soft: #f4f5f4; --fg: #1c2321; --muted: #66706c; --line: #e2e6e4;
+    --accent: #0f766e; --accent-strong: #0b5c56; --accent-fg: #ffffff;
+    --user-bg: #0f766e; --user-fg: #ffffff; --bot-bg: #f1f3f2;
+    --danger-bg: #fdecea; --danger-fg: #a32218; --warn-bg: #fff6e0; --warn-fg: #7a5200;
+    --ok: #1f9d55; --off: #c0392b; --shadow: 0 8px 24px rgba(18, 30, 27, .18);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171b1a; --bg-soft: #1f2523; --fg: #e8eceb; --muted: #97a39f; --line: #2c3431;
+      --accent: #2bb3a6; --accent-strong: #3cc6b8; --accent-fg: #06201d;
+      --user-bg: #1d7f77; --user-fg: #ffffff; --bot-bg: #222927;
+      --danger-bg: #3a1e1b; --danger-fg: #ffb4aa; --warn-bg: #3a2f14; --warn-fg: #f2cf7b;
+      --shadow: 0 8px 24px rgba(0, 0, 0, .55);
+    }
+  }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  button { font: inherit; color: inherit; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible, .chip input:focus-visible + span {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  [hidden] { display: none !important; }
+
+  .app { height: 100%; display: flex; flex-direction: column; }
+
+  /* ---- Thanh tiêu đề ---- */
+  .head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .logo { width: 28px; height: 28px; flex: none; }
+  .brand-name { font-weight: 700; font-size: 15px; letter-spacing: .1px; white-space: nowrap; }
+  .head-actions { display: flex; align-items: center; gap: 2px; }
+
+  .icon-btn {
+    flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted); cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .icon-btn:hover { background: var(--bg-soft); color: var(--fg); }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .icon-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+  .icon-btn[aria-pressed="true"]:hover { background: var(--accent-strong); }
+
+  /* ---- Menu ---- */
+  .menu-wrap { position: relative; }
+  .menu {
+    position: absolute; right: 0; top: 38px; z-index: 10; min-width: 270px; padding: 4px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+  }
+  .menu button {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px;
+    border: 0; border-radius: 7px; background: transparent; cursor: pointer; text-align: left;
+  }
+  .menu button:hover, .menu button:focus-visible { background: var(--bg-soft); }
+  .menu svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
+
+
+  /* ---- Mục bật/tắt trong menu ---- */
+  .menu .sep { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
+  .menu .label { flex: 1; }
+  .menu .tick { width: 16px; text-align: center; font-weight: 700; color: var(--accent); }
+  .menu button[aria-checked="true"] .tick::after { content: "\2713"; }
+
+  /* ---- Màn hình trống: chọn nhanh ở giữa ---- */
+  .empty {
+    margin: auto; width: 100%; max-width: 320px; padding: 8px 0 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  }
+  .empty .logo-lg { width: 56px; height: 56px; }
+  .empty h1 { margin: 4px 0 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
+  .empty p { margin: 0; color: var(--muted); font-size: 13px; }
+  .suggest { display: flex; flex-direction: column; gap: 8px; width: 100%; margin: 6px 0 2px; }
+  .suggest-btn {
+    display: block; width: 100%; padding: 9px 12px; text-align: left; cursor: pointer; font-size: 13.5px; line-height: 1.45;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--bg-soft);
+    transition: border-color .12s ease, background .12s ease;
+  }
+  .suggest-btn:hover { border-color: var(--accent); background: var(--bg); }
+
+  /* ---- Liên kết, trạng thái tra cứu, gợi ý skill ---- */
+  .msg a { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
+  .msg.user a { color: inherit; }
+  .msg .status { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+  .msg .status .fail { color: var(--danger-fg); }
+  .dock { position: relative; }
+  .slash {
+    position: absolute; left: 12px; right: 12px; bottom: calc(100% + 4px); z-index: 15;
+    max-height: 240px; overflow-y: auto; padding: 4px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+  }
+  .slash-item { display: flex; flex-direction: column; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .slash-item .name { font-weight: 700; color: var(--accent); }
+  .slash-item .desc { font-size: 12.5px; color: var(--muted); }
+  .slash-item:hover, .slash-item.active { background: var(--bg-soft); }
+  .skill-badge { margin-bottom: 8px; padding: 3px 10px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+
+  /* ---- Thẻ lưu bài / tạo ảnh và báo cáo hệ thống ---- */
+  .msg.actions, .msg.report { align-self: stretch; max-width: none; background: var(--bg-soft); border: 1px solid var(--line); }
+  .msg.actions .title, .msg.report .title { font-weight: 700; }
+  .msg.actions .warns { margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-fg); font-size: 12.5px; }
+  .msg.actions .result { margin-top: 8px; font-size: 13px; }
+  .msg.actions .result.err { color: var(--danger-fg); }
+  .msg.actions .progress { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .msg.actions .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .msg.actions button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+  .msg.actions button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .msg.actions button:disabled { opacity: .6; cursor: default; }
+  .msg.report .line { padding: 2px 0; font-size: 13px; overflow-wrap: anywhere; }
+  .msg.report .line.ok::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+  .msg.report .line.fail::before { content: "✗ "; color: var(--off); font-weight: 700; }
+
+  /* ---- Thông báo ---- */
+  .banner {
+    display: flex; align-items: center; gap: 8px; margin: 8px 12px 0; padding: 8px 10px;
+    border-radius: 8px; background: var(--warn-bg); color: var(--warn-fg); font-size: 13px;
+  }
+  .banner.error { background: var(--danger-bg); color: var(--danger-fg); }
+  .banner span { flex: 1; }
+  .banner button { border: 1px solid currentColor; background: transparent; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 12.5px; }
+
+  /* ---- Tin nhắn ---- */
+  .msgs { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+  .msg { max-width: 92%; padding: 8px 12px; border-radius: 12px; overflow-wrap: anywhere; word-break: break-word; }
+  .msg.user { align-self: flex-end; background: var(--user-bg); color: var(--user-fg); border-bottom-right-radius: 4px; }
+  .msg.user .text { white-space: pre-wrap; }
+  .msg.user .files { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .msg.user .files span { font-size: 12px; background: rgba(255, 255, 255, .2); padding: 1px 8px; border-radius: 999px; }
+  .msg.assistant { align-self: flex-start; background: var(--bot-bg); border-bottom-left-radius: 4px; }
+  .msg.system { align-self: stretch; max-width: none; background: transparent; color: var(--muted); padding: 4px 2px; font-size: 13px; }
+  .msg.error { background: var(--danger-bg); color: var(--danger-fg); }
+  .msg.step { align-self: stretch; max-width: none; background: transparent; border-left: 3px solid var(--line); border-radius: 0; padding: 2px 10px; color: var(--muted); font-size: 12.5px; }
+  .msg.step.ok { border-left-color: var(--ok); }
+  .msg.step.fail { border-left-color: var(--off); color: var(--danger-fg); }
+  .msg.step.wait { border-left-color: #f59e0b; }
+  .msg.confirm { align-self: stretch; max-width: none; background: var(--warn-bg); color: var(--warn-fg); border: 1px solid #f59e0b; }
+  .msg.confirm .title { font-weight: 700; margin-bottom: 2px; }
+  .msg.confirm .target { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  .msg.confirm .row { display: flex; gap: 8px; margin-top: 8px; }
+  .msg.confirm button { font: inherit; font-size: 13px; cursor: pointer; padding: 4px 12px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; }
+  .msg.confirm button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .msg code { font: 12.5px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; background: rgba(120, 130, 125, .18); padding: 1px 5px; border-radius: 4px; }
+  .msg pre { margin: 6px 0; padding: 8px 10px; background: rgba(0, 0, 0, .08); border-radius: 8px; overflow-x: auto; }
+  .msg pre code { background: none; padding: 0; white-space: pre; }
+  .msg strong { font-weight: 650; }
+  .msg .meta {
+    display: flex; align-items: center; gap: 2px; margin-top: 6px; padding-top: 5px;
+    border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px;
+  }
+  .msg .meta .model { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg .meta button {
+    flex: none; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+    width: 24px; height: 24px; border-radius: 6px; font-size: 13px; line-height: 1; padding: 0;
+  }
+  .msg .meta button:hover { background: var(--line); color: var(--fg); }
+  .msg .meta button:disabled { opacity: .35; cursor: default; }
+  .msg .meta button:disabled:hover { background: transparent; color: var(--muted); }
+  .msg.user .meta {
+    justify-content: flex-end; border-top-color: rgba(255, 255, 255, .25);
+    color: rgba(255, 255, 255, .9); margin-top: 5px; padding-top: 4px;
+  }
+  .msg.user .meta button { width: auto; padding: 0 7px; color: inherit; font-size: 11.5px; }
+  .msg.user .meta button:hover { background: rgba(255, 255, 255, .18); color: var(--user-fg); }
+  .msg.user .files img, .file-chip img { width: 22px; height: 22px; object-fit: cover; border-radius: 50%; display: block; }
+  .file-chip { padding-left: 4px; }
+  .file-chip .name { max-width: 180px; }
+  .msg.typing::after {
+    content: ""; display: inline-block; width: 22px; height: 6px; vertical-align: middle;
+    background: radial-gradient(circle, var(--muted) 2.5px, transparent 3px) 0 0 / 8px 6px repeat-x;
+    animation: blink 1s steps(3, end) infinite;
+  }
+  @keyframes blink { 0% { opacity: .25; } 50% { opacity: 1; } 100% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) {
+    .msg.typing::after { animation: none; }
+    .msgs { scroll-behavior: auto; }
+  }
+
+  /* ---- Khu nhập liệu ---- */
+  .dock { border-top: 1px solid var(--line); padding: 8px 12px 10px; }
+  .dock.drop { background: var(--bg-soft); outline: 2px dashed var(--accent); outline-offset: -4px; }
+  .attach-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .file-chip {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 4px 2px 10px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--bg-soft); font-size: 12.5px;
+  }
+  .file-chip .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+  .file-chip button { border: 0; background: transparent; cursor: pointer; width: 20px; height: 20px; border-radius: 50%; color: var(--muted); line-height: 1; }
+  .file-chip button:hover { background: var(--line); color: var(--fg); }
+
+  .composer { display: flex; align-items: flex-end; gap: 6px; }
+  .composer textarea {
+    flex: 1; resize: none; max-height: 140px; min-height: 38px; padding: 8px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg-soft); color: var(--fg);
+    font: inherit; line-height: 1.45;
+  }
+  .composer textarea::placeholder { color: var(--muted); }
+  .attach-btn { width: 38px; height: 38px; border: 1px solid var(--line); background: var(--bg-soft); }
+  .send {
+    flex: none; width: 38px; height: 38px; border: 0; border-radius: 10px;
+    background: var(--accent); color: var(--accent-fg); cursor: pointer; display: grid; place-items: center;
+  }
+  .send:hover { background: var(--accent-strong); }
+  .send svg { width: 18px; height: 18px; }
+
+  /* ---- Hàng chọn giọng đọc (trái) và model (phải) ---- */
+  .toolbar { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ok { background: var(--ok); }
+  .dot.off { background: var(--off); }
+
+  .combo { flex: 1 1 0; min-width: 0; }
+  .combo-btn {
+    display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 8px; text-align: left; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--bg-soft); color: var(--fg);
+    font-size: 13px; font-weight: 600;
+  }
+  .combo-btn:hover:not(:disabled) { border-color: var(--accent); }
+  .combo-btn:disabled { opacity: .6; cursor: default; }
+  .combo-btn svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
+  .combo-btn .chev { margin-left: auto; }
+  .combo-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .combo-pop {
+    position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 20;
+    display: flex; flex-direction: column; max-height: min(65vh, 380px);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .combo-search {
+    margin: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg-soft); color: var(--fg); font: inherit; font-size: 13px;
+  }
+  .combo-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+  .combo-list { overflow-y: auto; padding: 0 6px 6px; }
+  .combo-group {
+    position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center;
+    margin-top: 4px; padding: 6px 8px 4px; background: var(--bg); border-bottom: 1px solid var(--line);
+    color: var(--accent); font-size: 12px; font-weight: 700;
+  }
+  .combo-group span { color: var(--muted); font-weight: 500; }
+  .combo-opt { display: flex; flex-direction: column; padding: 6px 8px; border-radius: 7px; cursor: pointer; }
+  .combo-opt .name { font-size: 13.5px; overflow-wrap: anywhere; }
+  .combo-opt .sub { font-size: 11.5px; color: var(--muted); }
+  .combo-opt:hover, .combo-opt.active { background: var(--bg-soft); }
+  .combo-opt[aria-selected="true"] .name { color: var(--accent); font-weight: 700; }
+  .combo-opt[aria-selected="true"] .name::before { content: "\2713  "; }
+  .combo-empty { padding: 14px 10px; color: var(--muted); font-size: 13px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" role="img" aria-label="Logo Vvc">
+        <rect width="32" height="32" rx="8" fill="var(--accent)"/>
+        <path d="M8.5 10.5 16 23.5l7.5-13" fill="none" stroke="var(--accent-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24.5" cy="7.5" r="2.3" fill="var(--accent-fg)"/>
+      </svg>
+      <span class="brand-name">Trợ Lý Vvc</span>
+    </div>
+    <div class="head-actions">
+      <button class="icon-btn" id="ttsBtn" aria-pressed="false" aria-label="Tự động đọc tin nhắn" title="Tự động đọc tin nhắn: Tắt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </button>
+      <button class="icon-btn" id="newChat" aria-label="Phiên chat mới" title="Phiên chat mới">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="menuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Menu" title="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="menu" id="menu" role="menu" hidden>
+          <button role="menuitemcheckbox" id="miSearch" aria-checked="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span class="label">Tra cứu web</span><span class="tick" aria-hidden="true"></span>
+          </button>
+          <button role="menuitemcheckbox" id="miBrowser" aria-checked="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 3 14 7-6 2-2 6L5 3Z"/></svg>
+            <span class="label">Thao tác trình duyệt</span><span class="tick" aria-hidden="true"></span>
+          </button>
+          <button role="menuitemcheckbox" id="miGuideOnly" aria-checked="false" title="AI chỉ khoanh nút trên màn hình để chỉ cho bạn tự bấm, không tự thao tác">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+            <span class="label">Chỉ hướng dẫn (không tự thao tác)</span><span class="tick" aria-hidden="true"></span>
+          </button>
+          <hr class="sep">
+          <button role="menuitem" id="miPosts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+            Danh sách bài viết
+          </button>
+          <button role="menuitem" id="miCheck">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+            Kiểm tra hệ thống đăng bài
+          </button>
+          <button role="menuitem" id="miReconnect">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+            Kết nối lại Bridge
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden><span id="bannerText"></span><button id="bannerBtn"></button></div>
+
+  <main class="msgs" id="msgs" aria-live="polite">
+    <section class="empty" id="empty">
+      <svg class="logo-lg" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="var(--accent)"/>
+        <path d="M8.5 10.5 16 23.5l7.5-13" fill="none" stroke="var(--accent-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24.5" cy="7.5" r="2.3" fill="var(--accent-fg)"/>
+      </svg>
+      <h1>Trợ Lý Vvc có thể giúp gì cho bạn?</h1>
+      <p>Thử hỏi nhanh:</p>
+      <div class="suggest">
+        <button class="suggest-btn" data-q="Tin tức công nghệ mới nhất hôm nay có gì đáng chú ý?">Tin tức công nghệ mới nhất hôm nay có gì đáng chú ý?</button>
+        <button class="suggest-btn" data-q="Gợi ý 5 ý tưởng bài đăng Facebook cho tuần này.">Gợi ý 5 ý tưởng bài đăng Facebook cho tuần này</button>
+        <button class="suggest-btn" data-q="Viết một bài đăng Facebook ngắn, thân thiện để giới thiệu sản phẩm mới.">Viết bài đăng Facebook ngắn giới thiệu sản phẩm mới</button>
+        <button class="suggest-btn" data-q="Bạn có thể giúp tôi những việc gì?">Bạn có thể giúp tôi những việc gì?</button>
+      </div>
+      <p>Bấm dấu + để đính kèm file chủ đề / lịch đăng bài. Gõ / để chọn skill.</p>
+    </section>
+  </main>
+
+  <footer class="dock" id="dock">
+    <div class="slash" id="slash" role="listbox" aria-label="Danh sách skill" hidden></div>
+    <div class="skill-badge" id="skillBadge" hidden></div>
+    <div class="attach-row" id="attachRow" hidden></div>
+    <div class="composer">
+      <button class="icon-btn attach-btn" id="attachBtn" aria-label="Đính kèm file chủ đề / lịch đăng bài" title="Đính kèm file chủ đề / lịch đăng bài">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <input type="file" id="fileInput" multiple hidden accept=".txt,.md,.csv,.json,.xlsx,.xls,.docx,.pdf">
+      <textarea id="input" rows="1" placeholder="Nhập tin nhắn…" aria-label="Nhập tin nhắn"></textarea>
+      <button class="send" id="send" aria-label="Gửi" title="Gửi (Enter)"></button>
+    </div>
+    <div class="toolbar">
+      <div class="combo" id="voiceCombo">
+        <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          <span class="combo-label">Tự động</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="combo-pop" hidden>
+          <input class="combo-search" type="search" placeholder="Tìm giọng: tên, VN, US, JP…" aria-label="Tìm giọng đọc" autocomplete="off" spellcheck="false">
+          <div class="combo-list" role="listbox" aria-label="Danh sách giọng đọc"></div>
+        </div>
+      </div>
+      <div class="combo" id="modelCombo">
+        <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false">
+          <span class="dot" id="dot" title="Trạng thái kết nối Bridge"></span>
+          <span class="combo-label">Đang tải model…</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="combo-pop" hidden>
+          <input class="combo-search" type="search" placeholder="Tìm model hoặc nhà cung cấp…" aria-label="Tìm model" autocomplete="off" spellcheck="false">
+          <div class="combo-list" role="listbox" aria-label="Danh sách model"></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="agent_loop.js"></script>
+<script src="sidepanel.js"></script>
+</body>
+</html>

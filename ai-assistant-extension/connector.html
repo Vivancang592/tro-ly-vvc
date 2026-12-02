@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Trợ Lý Vvc — Browser Connector</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px; background: #0b1211; color: #d7e1de;
+      font: 13px/1.5 "Segoe UI", system-ui, sans-serif;
+    }
+    h1 { margin: 0 0 4px; font-size: 17px; }
+    h2 { margin: 20px 0 8px; font-size: 13px; color: #8fa39e; text-transform: uppercase; letter-spacing: .06em; }
+    p { margin: 6px 0; color: #9fb2ad; }
+    .card { padding: 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; background: #111b19; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; display: inline-block; margin-right: 6px; }
+    .dot.on { background: #22c55e; }
+    code { color: #5eead4; word-break: break-all; }
+    button {
+      padding: 6px 10px; border: 1px solid rgba(45,212,191,.45); border-radius: 7px;
+      background: #0f766e; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+    }
+    button.ghost { background: transparent; color: #aab8b4; border-color: rgba(255,255,255,.14); }
+    button:hover { filter: brightness(1.1); }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    li:last-child { border-bottom: 0; }
+    .site { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hint { font-size: 11px; color: #71847f; }
+  </style>
+</head>
+<body>
+  <h1>Trợ Lý Vvc</h1>
+  <p>Connector trình duyệt. Chat và trợ lý chính nằm trong app desktop.</p>
+
+  <div class="card">
+    <div class="row">
+      <strong><span id="bridgeDot" class="dot"></span><span id="bridgeText">Đang kiểm tra Bridge…</span></strong>
+      <button id="refresh" class="ghost" type="button">Làm mới</button>
+    </div>
+    <p class="hint">Bridge cục bộ: <code>127.0.0.1:8787</code>. Mở app desktop để tự khởi động Bridge.</p>
+  </div>
+
+  <h2>Tab đang mở</h2>
+  <div class="card">
+    <div id="tabInfo">Đang đọc tab…</div>
+    <p class="hint">Đã cài extension là đủ quyền thao tác trên tab đang active; không cần cấp quyền theo từng site.</p>
+  </div>
+
+  <h2>Cách dùng</h2>
+  <p>1. Mở tab cần thao tác.<br>2. Mở app Trợ Lý Vvc và yêu cầu công việc.<br>3. Extension thao tác ngay trên tab đang active.<br>4. Trước khi gửi/đăng/mua vẫn sẽ hỏi xác nhận.</p>
+  <script src="connector-panel.js"></script>
+</body>
+</html>
